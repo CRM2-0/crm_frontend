@@ -261,13 +261,12 @@ export default function LeadsPage() {
             pageSize={pagination.limit}
             onPageSizeChange={(limit) => dispatch(setLimit(limit))}
             onPageChange={(page) => dispatch(setPage(page))}
-            serverSide={!usingPreview}
-            emptyMessage="No enquiry records found."
+            // serverSide={!usingPreview}
+            // emptyMessage="No enquiry records found."
             minWidth={1100}
           />
         </div>
       </div>
-
       <Dialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
@@ -300,9 +299,11 @@ export default function LeadsPage() {
               <DateComponent
                 required
                 label="Enquiry date"
+                title="Enquiry date"
                 name="enquiry_date"
                 value={form.enquiry_date}
                 onChange={updateForm("enquiry_date")}
+                 size="small"
               />
               <InputComponent
                 required
@@ -315,6 +316,7 @@ export default function LeadsPage() {
                   maxLength: 20,
                   pattern: "[+0-9 ()-]{7,20}",
                 }}
+                 size="small"
               />
               <InputComponent
                 label="Address"

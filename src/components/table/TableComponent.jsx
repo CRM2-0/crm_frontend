@@ -226,6 +226,7 @@ export default function TableComponent({
   const count = serverSide
     ? (total ?? initialDataCount ?? filteredRows.length)
     : filteredRows.length;
+
   const hasActiveFilters =
     Boolean(query.trim()) ||
     Object.values(filters).some(
@@ -334,15 +335,19 @@ export default function TableComponent({
         minWidth={minWidth + (selectable ? 48 : 0)}
         onRowClick={onRowClick}
       />
-      {showPageSizeSelector && (
+      {showPageSizeSelector && count > 0 && (
         <Box className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" fontWeight={500}>
             {count > 0
               ? `Showing ${Math.min((page - 1) * visiblePageSize + 1, count)}–${Math.min(page * visiblePageSize, count)} of ${count}`
               : "No rows to show"}
           </Typography>
           <Box className="flex items-center gap-2">
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={500}
+            >
               Rows per page
             </Typography>
             <FormControl size="small">

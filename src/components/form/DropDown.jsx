@@ -1,112 +1,4 @@
-// import {
-//   Autocomplete,
-//   Checkbox,
-//   CircularProgress,
-//   TextField,
-// } from "@mui/material";
-
-// /** Searchable controlled select. onChange receives { target: { name, value } }. */
-// export default function DropDown({
-//   label,
-//   name,
-//   value,
-//   onChange,
-//   data = [],
-//   options,
-//   valueKey = "name",
-//   labelKey = "name",
-//   multiple = false,
-//   disabled = false,
-//   loading = false,
-//   error = false,
-//   validationMessage,
-//   helperText,
-//   placeholder = "Select an option",
-//   showCheckbox = false,
-//   itemsToShow,
-//   onScroll,
-//   size = "small",
-//   required = false,
-//   isSearch = true,
-//   fullWidth = true,
-//   sx,
-// }) {
-//   const availableOptions = options ?? data;
-//   const optionValue = (option) =>
-//     typeof option === "string" ? option : (option?.[valueKey] ?? "");
-//   const optionLabel = (option) => String(option?.[labelKey] ?? option ?? "");
-//   const selectedOption = (candidate) =>
-//     availableOptions.find((option) => optionValue(option) === candidate) ??
-//     null;
-//   const selected = multiple
-//     ? (Array.isArray(value) ? value : []).map(selectedOption).filter(Boolean)
-//     : selectedOption(value);
-
-//   return (
-//     <Autocomplete
-//       multiple={multiple}
-//       disableCloseOnSelect={multiple}
-//       options={
-//         itemsToShow ? availableOptions.slice(0, itemsToShow) : availableOptions
-//       }
-//       value={selected}
-//       loading={loading}
-//       disabled={disabled}
-//       fullWidth={fullWidth}
-//       size={size}
-//       getOptionLabel={optionLabel}
-//       isOptionEqualToValue={(option, selectedValue) =>
-//         optionValue(option) === optionValue(selectedValue)
-//       }
-//       onChange={(_, next) =>
-//         onChange?.({
-//           target: {
-//             name,
-//             value: multiple
-//               ? (next ?? []).map(optionValue)
-//               : next
-//                 ? optionValue(next)
-//                 : "",
-//           },
-//         })
-//       }
-//       ListboxProps={{ onScroll }}
-//       renderOption={(props, option, state) => (
-//         <li {...props} key={String(optionValue(option))}>
-//           {showCheckbox && (
-//             <Checkbox size="small" checked={state.selected} sx={{ mr: 1 }} />
-//           )}
-//           {optionLabel(option)}
-//         </li>
-//       )}
-//       renderInput={(params) => (
-//         <TextField
-//           {...params}
-//           label={label}
-//           required={required}
-//           placeholder={multiple && selected.length ? "" : placeholder}
-//           error={Boolean(error)}
-//           helperText={validationMessage || helperText}
-//           InputProps={{
-//             ...params.InputProps,
-//             endAdornment: (
-//               <>
-//                 {loading ? (
-//                   <CircularProgress color="inherit" size={18} />
-//                 ) : null}
-//                 {params.InputProps.endAdornment}
-//               </>
-//             ),
-//           }}
-//         />
-//       )}
-//       sx={sx}
-//       openOnFocus={isSearch}
-//     />
-//   );
-// }
-
-import { createElement, isValidElement, useMemo, useState } from "react";
+import { createElement, isValidElement, useId, useMemo, useState } from "react";
 import {
   Box,
   ButtonBase,
@@ -120,6 +12,8 @@ import {
 } from "@mui/material";
 
 const INK = "#343A46"; // text + icon colour
+const LABEL_INK = "#2B3340"; // label above the field (same as InputComponent)
+const PLACEHOLDER = "#8C95A6"; // placeholder inside the field
 const BORDER = "#E3E6EC";
 const BORDER_HOVER = "#B9C0CC";
 const ACCENT = "#4C9ACB"; // focus / open ring
@@ -225,6 +119,15 @@ function IconSlot({ icon, size }) {
   );
 }
 
+/**
+ * Searchable controlled select.
+ * Design: the label sits ABOVE the field; inside the field you see the
+ * placeholder (or the selected value), an optional icon and a chevron.
+ * onChange receives { target: { name, value } }.
+ *
+ *   placeholder       – text inside the field while nothing is selected
+ *   searchPlaceholder – hint of the search box inside the popup
+ */
 export default function DropDown({
   label,
   name,
@@ -240,7 +143,8 @@ export default function DropDown({
   error = false,
   validationMessage,
   helperText,
-  placeholder = "Search",
+  placeholder = "Select an option",
+  searchPlaceholder = "Search",
   noOptionsText = "No options",
   showCheckbox = false,
   itemsToShow,
@@ -249,12 +153,13 @@ export default function DropDown({
   required = false,
   isSearch = true,
   fullWidth = false,
-  icon,
+  icon = "",
   iconSize = 22,
   sx,
 }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const [query, setQuery] = useState("");
+  const buttonId = useId();
   const open = Boolean(anchorEl);
   const height = 40;
 
@@ -278,10 +183,11 @@ export default function DropDown({
 
   const hasValue = selectedOptions.length > 0;
 
+  // inside the field: placeholder when empty, otherwise the selection
   const buttonText = !hasValue
-    ? label
+    ? placeholder
     : multiple && selectedOptions.length > 1
-      ? `${label} (${selectedOptions.length})`
+      ? `${optionLabel(selectedOptions[0])} +${selectedOptions.length - 1}`
       : optionLabel(selectedOptions[0]);
 
   /* ---------- list ---------- */
@@ -335,8 +241,32 @@ export default function DropDown({
         ...sx,
       }}
     >
-      {/* ------------------- the button ------------------- */}
+      {/* ------------------- label (above the field) ------------------- */}
+      {label ? (
+        <Box
+          component="label"
+          htmlFor={buttonId}
+          sx={{
+            mb: "8px",
+            fontFamily: "Inter, sans-serif",
+            fontSize: 14,
+            fontWeight: 600,
+            lineHeight: 1.3,
+            color: disabled ? PLACEHOLDER : LABEL_INK,
+          }}
+        >
+          {label}
+          {required ? (
+            <Box component="span" sx={{ color: "error.main", ml: "3px" }}>
+              *
+            </Box>
+          ) : null}
+        </Box>
+      ) : null}
+
+      {/* ------------------- the field (button) ------------------- */}
       <ButtonBase
+        id={buttonId}
         type="button"
         disabled={disabled}
         onClick={(e) => {
@@ -358,7 +288,9 @@ export default function DropDown({
           color: INK,
           border: "1.5px solid",
           borderColor: showError ? "error.main" : open ? ACCENT : BORDER,
-          boxShadow: open ? `0 0 0 3px ${ACCENT}33` : "none",
+          boxShadow: open
+            ? `0 0 0 3px ${ACCENT}33`
+            : "0 1px 4px rgba(16, 24, 40, 0.06)",
           fontFamily: "Inter, sans-serif",
           fontSize: 14,
           fontWeight: 500,
@@ -375,7 +307,12 @@ export default function DropDown({
             bgcolor: "#FAFBFC",
           },
           "&.Mui-focusVisible": { boxShadow: `0 0 0 3px ${ACCENT}55` },
-          "&.Mui-disabled": { opacity: 0.55, cursor: "not-allowed" },
+          "&.Mui-disabled": {
+            opacity: 1,
+            bgcolor: "#F5F6F8",
+            boxShadow: "none",
+            cursor: "not-allowed",
+          },
         }}
       >
         {/* <IconSlot icon={icon} size={iconSize} /> */}
@@ -388,14 +325,12 @@ export default function DropDown({
             pr: "8px",
             overflow: "hidden",
             textOverflow: "ellipsis",
+            // gray + regular while it is only a placeholder
+            color: hasValue ? INK : PLACEHOLDER,
+            fontWeight: hasValue ? 500 : 400,
           }}
         >
           {buttonText}
-          {required && !hasValue ? (
-            <Box component="span" sx={{ color: "error.main", ml: "4px" }}>
-              *
-            </Box>
-          ) : null}
         </Box>
         {loading ? (
           <CircularProgress size={14} thickness={5} sx={{ color: "inherit" }} />
@@ -448,7 +383,7 @@ export default function DropDown({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={focusFirstItem}
-                placeholder={placeholder}
+                placeholder={searchPlaceholder}
                 inputProps={{ "aria-label": "Search options" }}
                 sx={{ fontSize: 14, color: INK }}
               />

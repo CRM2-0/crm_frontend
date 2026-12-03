@@ -238,19 +238,19 @@ function formatValue(
 }
 
 /* ---------------- design tokens ---------------- */
-const INK = "#2B3340"; // label text
+const INK = "#343A46"; // label text
 const TEXT = "#343A46"; // typed text
 const PLACEHOLDER = "#8C95A6";
 const BORDER = "#E3E6EC";
-const BORDER_HOVER = "#C9D0DB";
+const BORDER_HOVER = "#B9C0CC";
 const ACCENT = "#4C9ACB"; // focus colour
-const HEIGHT = { small: 44, medium: 50 }; // single-line field height (px)
+const HEIGHT = { small: 40, medium: 50 }; // single-line field height (px)
 
 const fieldStyles = (size, multiline) => ({
   "& .MuiOutlinedInput-root": {
     minHeight: multiline ? undefined : (HEIGHT[size] ?? HEIGHT.small),
     bgcolor: "#fff",
-    borderRadius: "8px",
+    borderRadius: "6px",
     color: TEXT,
     fontFamily: "Inter, system-ui, sans-serif",
     fontSize: 14,
@@ -260,7 +260,7 @@ const fieldStyles = (size, multiline) => ({
     transition: "box-shadow .15s ease, background-color .15s ease",
     "& fieldset": {
       borderColor: BORDER,
-      borderWidth: 1,
+      borderWidth: 1.5,
       transition: "border-color .15s ease",
     },
     "&:hover fieldset": { borderColor: BORDER_HOVER },

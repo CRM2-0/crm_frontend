@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import DateComponent from "@/components/form/DateComponent";
 import DropDown from "@/components/form/DropDown";
 import ButtonComponent from "@/components/form/ButtonComponent";
-
+import status from "../../../assets/icons/status.svg";
 const emptyFilters = {
   search: "",
   dateFrom: "",
@@ -37,9 +37,10 @@ export default function LeadFilters({ filters, onChange }) {
         sx={{ width: { xs: "calc(50% - 4px)", sm: 150 } }}
       />
       <DropDown
-        label="Status"
         name="status"
         value={filters.status}
+        icon={status}
+        placeholder={"Status"}
         onChange={update("status")}
         data={["", "PENDING", "IN_PROGRESS", "CONVERTED", "LOST", "NEW"].map(
           (value, index) => ({
@@ -58,9 +59,9 @@ export default function LeadFilters({ filters, onChange }) {
         sx={{ minWidth: 120 }}
       />
       <DropDown
-        label="Branch"
         name="branch"
         value={filters.branch}
+        placeholder={"Branch"}
         onChange={update("branch")}
         data={[
           { name: "All branches", value: "" },
@@ -72,9 +73,9 @@ export default function LeadFilters({ filters, onChange }) {
         sx={{ minWidth: 130 }}
       />
       <DropDown
-        label="Sales person"
         name="person"
         value={filters.person}
+        placeholder={"Sales person"}
         onChange={update("person")}
         data={[
           { name: "All people", value: "" },
@@ -87,9 +88,9 @@ export default function LeadFilters({ filters, onChange }) {
         sx={{ minWidth: 140 }}
       />
       <DropDown
-        label="Source"
         name="source"
         value={filters.source}
+        placeholder={"Source"}
         onChange={update("source")}
         data={[
           { name: "All sources", value: "" },

@@ -81,7 +81,11 @@ body {
   position: absolute;
   inset: -100px -170px;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(226, 201, 152, 0.3), transparent);
+  background: radial-gradient(
+    closest-side,
+    rgba(226, 201, 152, 0.3),
+    transparent
+  );
   content: "";
 }
 
@@ -91,8 +95,17 @@ body {
   height: 96px;
   border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 26%, #fbefcf 0%, #ebd6a4 24%, #e2c998 55%, #c9a765 100%);
-  box-shadow: 0 4px 0 #a9803a, 0 14px 22px rgba(0, 10, 73, 0.16), inset 0 -5px 10px rgba(120, 80, 15, 0.24);
+  background: radial-gradient(
+    circle at 30% 26%,
+    #fbefcf 0%,
+    #ebd6a4 24%,
+    #e2c998 55%,
+    #c9a765 100%
+  );
+  box-shadow:
+    0 4px 0 #a9803a,
+    0 14px 22px rgba(0, 10, 73, 0.16),
+    inset 0 -5px 10px rgba(120, 80, 15, 0.24);
   color: #000a49;
   font-family: Inter, system-ui, sans-serif;
   font-size: 50px;
@@ -178,32 +191,48 @@ body {
 
 .table-state__title.MuiTypography-root {
   margin: 0;
-  color: #343a49;
-  font-size: 13px;
-  font-weight: 700;
+  color: #343a46;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: Inter, sans-serif;
 }
 
 .table-state__description.MuiTypography-root {
   max-width: 420px;
   margin: 7px 0 0;
-  color: #697386;
-  font-size: 11px;
+  color: #737b89;
+  font-size: 12px;
   line-height: 1.5;
+  font-weight: 500;
+  font-family: Inter, sans-serif;
 }
 
 @keyframes app-loading-bob {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-8px) rotate(4deg); }
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(4deg);
+  }
 }
 
 @keyframes app-loading-progress {
-  0% { transform: translateX(-105%); }
-  100% { transform: translateX(245%); }
+  0% {
+    transform: translateX(-105%);
+  }
+  100% {
+    transform: translateX(245%);
+  }
 }
 
 @media (max-width: 600px) {
-  .app-loading-brand { padding: 22px 20px; }
-  .app-loading-content { margin-top: -44px; }
+  .app-loading-brand {
+    padding: 22px 20px;
+  }
+  .app-loading-content {
+    margin-top: -44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -243,7 +272,6 @@ body {
   overflow: hidden;
   transition: opacity 120ms ease;
 }
-
 
 @media (max-width: 899px) {
   .sidebar-rail.sidebar-collapsed {
