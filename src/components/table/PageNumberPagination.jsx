@@ -1,54 +1,128 @@
-import { Box, IconButton, PaginationItem } from "@mui/material";
-import Pagination from "@mui/material/Pagination";
+import { Box, Pagination, PaginationItem } from "@mui/material";
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 
-/** Accessible, bounded page controls for 1-based controlled pagination. */
+/** Custom pagination matching the CRM design */
 export default function PageNumberPagination({
   currentPage,
   totalPages,
   onPageChange,
 }) {
   const count = Math.max(1, Number(totalPages) || 1);
+
   const page = Math.min(Math.max(1, Number(currentPage) || 1), count);
-  const siblingCount = 1;
-  const boundaryCount = 1;
+
   if (count <= 1) return null;
+
   return (
     <Box
       component="nav"
       aria-label="Pagination"
-      className="mt-3 flex items-center justify-center gap-1"
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        width: "100%",
+        mt: 3,
+        mb: 1,
+      }}
     >
-      <IconButton
-        aria-label="Go to previous page"
-        disabled={page === 1}
-        onClick={() => onPageChange?.(page - 1)}
-        size="small"
-      >
-        <ChevronLeftRoundedIcon />
-      </IconButton>
       <Pagination
         count={count}
         page={page}
         onChange={(_, nextPage) => onPageChange?.(nextPage)}
-        boundaryCount={boundaryCount}
-        siblingCount={siblingCount}
-        hidePrevButton
-        hideNextButton
-        size="small"
+        boundaryCount={1}
+        siblingCount={1}
         shape="rounded"
-        renderItem={(item) => <PaginationItem {...item} />}
-        sx={{ "& .MuiPagination-ul": { flexWrap: "nowrap" } }}
+        size="large"
+        renderItem={(item) => (
+          <PaginationItem
+            {...item}
+            slots={{
+              previous: ChevronLeftRoundedIcon,
+              next: ChevronRightRoundedIcon,
+            }}
+          />
+        )}
+        sx={{
+          "& .MuiPagination-ul": {
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            flexWrap: "nowrap",
+          },
+
+          "& .MuiPaginationItem-root": {
+            width: "32px",
+            height: "32px",
+            minWidth: "32px",
+            margin: 0,
+            borderRadius: "8px",
+            border: "1.5px solid #E3E6EC",
+            backgroundColor: "#FFFFFF",
+            color: "#343A46",
+            fontFamily: "Inter, sans-serif",
+            fontSize: "14px",
+            fontWeight: 500,
+            boxShadow: "0px 2px 8px 0px rgba(0, 0, 0, 0.06)",
+            transition: "all 0.2s ease",
+
+            "&:hover": {
+              backgroundColor: "#F1F3F9",
+              borderColor: "#B9C0CC",
+            },
+          },
+
+          // Active page
+          "& .MuiPaginationItem-root.Mui-selected": {
+            backgroundColor: "#000A49",
+            color: "#FFFFFF",
+            borderColor: "#000A49",
+            fontWeight: 500,
+
+            "&:hover": {
+              backgroundColor: "#000A49",
+            },
+          },
+
+          // Previous and next buttons
+          "& .MuiPaginationItem-previousNext": {
+            width: "32px",
+            height: "32px",
+            minWidth: "32px",
+            borderRadius: "8px",
+            backgroundColor: "#FFFFFF",
+            border: "1.5px solid #E3E6EC",
+            color: "#000A49",
+
+            "& svg": {
+              fontSize: "25px",
+            },
+
+            "&:hover": {
+              backgroundColor: "#F1F3F9",
+            },
+
+            "&.Mui-disabled": {
+              opacity: 0.5,
+              backgroundColor: "#FFFFFF",
+              borderColor: "#B9C0CC",
+            },
+          },
+
+          // Three dots
+          "& .MuiPaginationItem-ellipsis": {
+            width: "24px",
+            minWidth: "24px",
+            fontSize: "16px",
+            color: "#343A46",
+            border: "none",
+            backgroundColor: "transparent",
+            pointerEvents: "none",
+          },
+        }}
       />
-      <IconButton
-        aria-label="Go to next page"
-        disabled={page === count}
-        onClick={() => onPageChange?.(page + 1)}
-        size="small"
-      >
-        <ChevronRightRoundedIcon />
-      </IconButton>
     </Box>
   );
 }

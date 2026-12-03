@@ -1,22 +1,40 @@
-import { Backdrop, CircularProgress, Stack, Typography } from '@mui/material';
+import { Box, Typography } from "@mui/material";
 
-/** Shared, accessible loading state for route changes and blocking data requests. */
-export default function FullScreenLoader({ label = 'Loading…', contained = false }) {
-  return <Backdrop
-    open
-    sx={{
-      position: contained ? 'absolute' : 'fixed',
-      inset: contained ? 0 : undefined,
-      zIndex: (theme) => theme.zIndex.modal + 1,
-      color: 'common.white',
-      backgroundColor: 'rgba(15, 23, 42, 0.48)',
-    }}
-    aria-live="polite"
-    aria-busy="true"
-  >
-    <Stack alignItems="center" spacing={2}>
-      <CircularProgress color="inherit" aria-label={label} />
-      <Typography variant="body2" fontWeight={600}>{label}</Typography>
-    </Stack>
-  </Backdrop>;
+/** Branded loading screen used while the app or a route is being prepared. */
+export default function FullScreenLoader({
+  label = "Loading your dashboard…",
+  contained = false,
+}) {
+  return (
+    <Box
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className={`app-loading-screen${contained ? " app-loading-screen--contained" : ""}`}
+    >
+      <Box className="app-loading-brand">
+        <span aria-hidden="true" className="app-loading-brand__dot" />
+        <span>Chit Finance</span>
+      </Box>
+
+      <Box className="app-loading-content">
+        <Box className="app-loading-coin-stage" aria-hidden="true">
+          <span className="app-loading-coin">₹</span>
+        </Box>
+        <Box
+          className="app-loading-progress"
+          role="progressbar"
+          aria-label={label}
+        >
+          <span />
+        </Box>
+        <Typography className="app-loading-label" component="p">
+          {label}
+        </Typography>
+        <Typography className="app-loading-description" component="p">
+          Please wait while we prepare your financial overview.
+        </Typography>
+      </Box>
+    </Box>
+  );
 }

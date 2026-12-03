@@ -98,6 +98,7 @@ export default function CanvasserFollowUpPage() {
                 onChange={update("chitObtained")}
                 data={["Yes", "No"].map((value) => ({ name: value, value }))}
                 valueKey="value"
+                fullWidth={true}
               />
             </Grid2>
             <Grid2 size={{ xs: 12, md: 6 }}>
@@ -107,6 +108,7 @@ export default function CanvasserFollowUpPage() {
                 name="date"
                 value={form.date}
                 onChange={update("date")}
+                fullWidth={true}
               />
             </Grid2>
             <Grid2 size={{ xs: 12, md: 6 }}>
@@ -120,6 +122,7 @@ export default function CanvasserFollowUpPage() {
                   value,
                 }))}
                 valueKey="value"
+                fullWidth={true}
               />
             </Grid2>
             <Grid2 size={{ xs: 12, md: 6 }}>
@@ -144,6 +147,7 @@ export default function CanvasserFollowUpPage() {
                   value,
                 }))}
                 valueKey="value"
+                fullWidth={true}
               />
             </Grid2>
             <Grid2 size={{ xs: 12, md: 6 }}>
@@ -201,6 +205,7 @@ export default function CanvasserFollowUpPage() {
                   "Renewal",
                 ].map((value) => ({ name: value, value }))}
                 valueKey="value"
+                fullWidth={true}
               />
             </Grid2>
             <Grid2 size={12}>
