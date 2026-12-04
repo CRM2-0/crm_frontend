@@ -4,6 +4,7 @@ export default function MetricCard({
   label,
   value,
   icon: Icon,
+  img: Img,
   accent = "#efbd73",
   trend,
 }) {
@@ -36,6 +37,7 @@ export default function MetricCard({
             <Icon fontSize="small" />
           </Box>
         )}
+        {Img && <img src={Img} height={32} width={32} />}
       </CardContent>
     </Card>
   );
