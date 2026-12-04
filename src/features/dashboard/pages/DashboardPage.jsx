@@ -4,10 +4,15 @@ import {
   Typography,
   LinearProgress,
   Button,
+  Box,
 } from "@mui/material";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import CurrencyRupeeOutlinedIcon from "@mui/icons-material/CurrencyRupeeOutlined";
+import LayersOutlinedIcon from "@mui/icons-material/LayersOutlined";
+// import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PendingActionsOutlinedIcon from "@mui/icons-material/PendingActionsOutlined";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import PageHeader from "@/components/common/PageHeader";
 import MetricCard from "@/components/common/MetricCard";
@@ -102,11 +107,24 @@ export default function DashboardPage() {
         alignItems="center"
         className="mb-4"
       >
-        <Typography variant="caption" color="text.secondary">
-          Good morning, Admin · Performance overview
-        </Typography>
-        <Button size="small" variant="outlined">
-          November 2026⌄
+        <Typography variant="caption" color="text.secondary"></Typography>
+        <Button
+          size="small"
+          variant="contained"
+          disableElevation
+          endIcon={<KeyboardArrowDownIcon />}
+          sx={{
+            bgcolor: "#00094a",
+            color: "#fff",
+            textTransform: "none",
+            borderRadius: "6px",
+            px: 2,
+            py: 0.75,
+            fontWeight: 500,
+            "&:hover": { bgcolor: "#0a174e" },
+          }}
+        >
+          November 2026
         </Button>
       </Stack>
       <Grid2 container spacing={1.5}>
@@ -115,29 +133,34 @@ export default function DashboardPage() {
             label="Total Active Customers"
             value="48,712"
             icon={PeopleAltOutlinedIcon}
+            valueColor="#00094a"
           />
         </Grid2>
+
         <Grid2 size={{ xs: 6, md: 3 }}>
           <MetricCard
             label="Total Collection"
             value="₹80L"
-            icon={PaymentsOutlinedIcon}
-            accent="#efbd73"
+            icon={CurrencyRupeeOutlinedIcon}
+            valueColor="#198754"
           />
         </Grid2>
+
         <Grid2 size={{ xs: 6, md: 3 }}>
           <MetricCard
             label="Total Pending Dues"
             value="₹90.5L"
-            icon={PendingActionsOutlinedIcon}
-            accent="#d85757"
+            icon={CurrencyRupeeOutlinedIcon}
+            valueColor="#e53935"
           />
         </Grid2>
+
         <Grid2 size={{ xs: 6, md: 3 }}>
           <MetricCard
             label="Active Chits"
             value="213"
-            icon={GroupsOutlinedIcon}
+            icon={LayersOutlinedIcon}
+            valueColor="#00094a"
           />
         </Grid2>
         <Grid2 size={{ xs: 12, lg: 7 }}>
@@ -166,8 +189,6 @@ export default function DashboardPage() {
               ]}
               defaultRange="Last 5 month"
               segments={collectionSegments}
-              // Matches the design's arc sizes. REMOVE this line when you use
-              // real data, so the ring is drawn to scale.
               drawShares={[56, 44]}
               onRangeChange={(range) => {
                 // fetch data for range.months here if it comes from an API
@@ -189,38 +210,62 @@ export default function DashboardPage() {
         </Grid2>
 
         <Grid2 size={12}>
-          <ReportPanel
-            title="Renewal opportunities"
-            action={
-              <Typography variant="caption" color="text.secondary">
-                Next 30 days
-              </Typography>
-            }
-          >
-            <LinearProgress
-              variant="determinate"
-              value={78}
-              sx={{
-                height: 9,
-                borderRadius: 8,
-                bgcolor: "#e7ebf2",
-                "& .MuiLinearProgress-bar": { bgcolor: "#0a174e" },
-              }}
-            />
-            <Grid2 container spacing={1} className="mt-3">
-              {renewals.map(([label, value]) => (
-                <Grid2 key={label} size={{ xs: 6, sm: 3 }}>
-                  <div className="rounded-md border border-amber-100 p-2">
-                    <Typography variant="caption" color="text.secondary">
-                      {label}
-                    </Typography>
-                    <Typography variant="subtitle2" fontWeight={700}>
-                      {value}
-                    </Typography>
-                  </div>
-                </Grid2>
-              ))}
-            </Grid2>
+          <ReportPanel title="Renewal opportunities">
+            <Box sx={{ px: "18px", py: "40px" }}>
+              <LinearProgress
+                variant="determinate"
+                value={80}
+                sx={{
+                  height: 20,
+                  borderRadius: "999px", 
+                  bgcolor: "#c5cbe3", 
+                  "& .MuiLinearProgress-bar": {
+                    bgcolor: "#00094a", 
+                    borderRadius: 0, 
+                  },
+                }}
+              />
+
+              <Grid2 container spacing={2} sx={{ mt: "24px" }}>
+                {renewals.map(([label, value]) => (
+                  <Grid2 key={label} size={{ xs: 6, sm: 3 }}>
+                    <Box
+                      sx={{
+                        border: "1px solid #e5e7eb",
+                        borderRadius: "12px",
+                        bgcolor: "#fff",
+                        px: "14px",
+                        py: "14px",
+                        height: "100%",
+                        boxSizing: "border-box",
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: 14,
+                          fontWeight: 400,
+                          lineHeight: "20px",
+                          color: "#2d3748",
+                        }}
+                      >
+                        {label}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          mt: "12px",
+                          fontSize: 14,
+                          fontWeight: 700,
+                          lineHeight: "20px",
+                          color: "#2d3748",
+                        }}
+                      >
+                        {value}
+                      </Typography>
+                    </Box>
+                  </Grid2>
+                ))}
+              </Grid2>
+            </Box>
           </ReportPanel>
         </Grid2>
       </Grid2>

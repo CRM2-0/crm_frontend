@@ -19,5 +19,5 @@ export default function RouteLoadingBoundary({ children }) {
     return () => window.clearTimeout(timer);
   }, [location.pathname, location.search]);
 
-  return <>{children}{isLoading && <FullScreenLoader contained label="Loading page…" />}</>;
+  return <>{children}{isLoading && <FullScreenLoader label="Loading page…" />}</>;
 }

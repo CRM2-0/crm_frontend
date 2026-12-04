@@ -26,6 +26,7 @@ export default function TableComponent({
   filterOptions = {},
   searchable = false,
   loading = false,
+  error,
   serverSide = false,
   page = 1,
   pageSize = 10,
@@ -154,30 +155,34 @@ export default function TableComponent({
       sortedRows.filter((row) => nextKeys.includes(rowId(row))),
     );
   };
+  // const renderedColumns = tableColumns.map((column) => ({
+  //   ...column,
+  //   label:
+  //     column.sortable === false || serverSide ? (
+  //       column.label
+  //     ) : (
+  //       <TableSortLabel
+  //         active={sortConfig.key === column.key}
+  //         direction={
+  //           sortConfig.key === column.key ? sortConfig.direction : "asc"
+  //         }
+  //         onClick={() =>
+  //           setSortConfig((current) => ({
+  //             key: column.key,
+  //             direction:
+  //               current.key === column.key && current.direction === "asc"
+  //                 ? "desc"
+  //                 : "asc",
+  //           }))
+  //         }
+  //       >
+  //         {column.label}
+  //       </TableSortLabel>
+  //     ),
+  // }));
   const renderedColumns = tableColumns.map((column) => ({
     ...column,
-    label:
-      column.sortable === false || serverSide ? (
-        column.label
-      ) : (
-        <TableSortLabel
-          active={sortConfig.key === column.key}
-          direction={
-            sortConfig.key === column.key ? sortConfig.direction : "asc"
-          }
-          onClick={() =>
-            setSortConfig((current) => ({
-              key: column.key,
-              direction:
-                current.key === column.key && current.direction === "asc"
-                  ? "desc"
-                  : "asc",
-            }))
-          }
-        >
-          {column.label}
-        </TableSortLabel>
-      ),
+    label: column.label,
   }));
   if (selectable)
     renderedColumns.unshift({
@@ -221,6 +226,12 @@ export default function TableComponent({
   const count = serverSide
     ? (total ?? initialDataCount ?? filteredRows.length)
     : filteredRows.length;
+
+  const hasActiveFilters =
+    Boolean(query.trim()) ||
+    Object.values(filters).some(
+      (value) => value !== "" && value !== null && value !== undefined,
+    );
   const updatePageSize = (event) => {
     const nextSize = Number(event.target.value);
     if (onPageSizeChange) {
@@ -317,20 +328,26 @@ export default function TableComponent({
         pageSize={visiblePageSize}
         onPageChange={onPageChange}
         loading={loading}
+        error={error}
         serverSide={serverSide}
         emptyMessage={emptyMessage}
+        emptyState={hasActiveFilters ? "no-results" : "no-data"}
         minWidth={minWidth + (selectable ? 48 : 0)}
         onRowClick={onRowClick}
       />
-      {showPageSizeSelector && (
+      {showPageSizeSelector && count > 0 && (
         <Box className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" fontWeight={500}>
             {count > 0
               ? `Showing ${Math.min((page - 1) * visiblePageSize + 1, count)}–${Math.min(page * visiblePageSize, count)} of ${count}`
               : "No rows to show"}
           </Typography>
           <Box className="flex items-center gap-2">
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={500}
+            >
               Rows per page
             </Typography>
             <FormControl size="small">

@@ -409,30 +409,58 @@ export function PerformanceBars({
   );
 }
 
-// ─────────────────────────────────────────────────────────────
-// HorizontalBars  (unchanged)
-// ─────────────────────────────────────────────────────────────
 export function HorizontalBars({ items = [] }) {
   const max = Math.max(...items.map((item) => item.value), 1);
+
   return (
-    <Stack spacing={1.2}>
+    // vertical breathing room above the first bar / below the last bar
+    <Stack spacing="24px" sx={{ py: 3, px: 0.5 }}>
       {items.map((item) => (
         <Box
           key={item.label}
-          className="grid grid-cols-[38px_1fr_58px] items-center gap-2"
+          sx={{
+            display: "grid",
+            gridTemplateColumns: "46px 1fr",
+            alignItems: "center",
+            columnGap: "22px",
+          }}
         >
-          <Typography variant="caption" color="text.secondary">
-            {item.value}L
+          {/* value on the left */}
+          <Typography
+            sx={{
+              fontSize: 14,
+              fontWeight: 400,
+              color: "#2d3748",
+              textAlign: "right",
+              whiteSpace: "nowrap",
+            }}
+          >
+            ₹{item.value}L
           </Typography>
-          <Box className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+
+          {/* bar + label directly after the bar */}
+          <Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>
             <Box
-              className="h-full rounded-full bg-[#0a174e]"
-              sx={{ width: `${(item.value / max) * 100}%` }}
+              sx={{
+                height: 22,
+                // 0.68 leaves room on the right for the branch name
+                width: `${(item.value / max) * 68}%`,
+                bgcolor: "#00094a",
+                borderRadius: 0, // square ends, no track, as in the design
+                flexShrink: 0,
+              }}
             />
+            <Typography
+              sx={{
+                ml: "22px",
+                fontSize: 14,
+                color: "#2d3748",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {item.label}
+            </Typography>
           </Box>
-          <Typography variant="caption" color="text.secondary" noWrap>
-            {item.label}
-          </Typography>
         </Box>
       ))}
     </Stack>

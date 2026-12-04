@@ -5,7 +5,6 @@ import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import {
   Alert,
   Button,
-  CircularProgress,
   Paper,
   Table,
   TableBody,
@@ -15,6 +14,7 @@ import {
 } from "@mui/material";
 import PageHeader from "@/components/common/PageHeader";
 import ServerTablePagination from "@/components/table/ServerTablePagination";
+import TableState from "@/components/table/TableState";
 import {
   fetchCustomers,
   selectCustomerError,
@@ -31,6 +31,8 @@ export default function CustomerListPage() {
   const pagination = useSelector(selectCustomerPagination);
   const status = useSelector(selectCustomerStatus);
   const error = useSelector(selectCustomerError);
+  const isInitialLoading = status === "loading" && customers.length === 0;
+  const showTableError = status === "failed" && customers.length === 0;
   useEffect(() => {
     const request = dispatch(fetchCustomers(pagination));
     return () => request.abort();
@@ -50,7 +52,7 @@ export default function CustomerListPage() {
           </Button>
         }
       />
-      {error && (
+      {error && customers.length > 0 && (
         <Alert severity="error" className="mb-4">
           {error}
         </Alert>
@@ -70,21 +72,13 @@ export default function CustomerListPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {status === "loading" && (
+              {(isInitialLoading || showTableError || (status !== "loading" && customers.length === 0)) && (
                 <TableRow>
-                  <TableCell colSpan={4} align="center">
-                    <CircularProgress size={24} />
-                  </TableCell>
-                </TableRow>
-              )}
-              {status !== "loading" && customers.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    align="center"
-                    sx={{ py: 8, color: "text.secondary" }}
-                  >
-                    No customers yet. Create your first customer to see it here.
+                  <TableCell colSpan={4} align="center" sx={{ p: 0 }}>
+                    <TableState
+                      variant={isInitialLoading ? "loading" : showTableError ? "error" : "no-data"}
+                      description={showTableError ? error : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               )}

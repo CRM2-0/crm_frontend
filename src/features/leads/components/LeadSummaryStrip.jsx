@@ -59,7 +59,7 @@ function Metric({ metric }) {
 export default function LeadSummaryStrip({ source = false }) {
   const metrics = source ? sourceMetrics : leadMetrics;
   return (
-    <Box className="rounded-lg border border-slate-300 bg-[#fafbfc] p-4">
+    <Box className="shadow-crm rounded-lg h-36 border border-border bg-[#ffffff] p-4">
       <Box className="flex gap-5 overflow-x-auto">
         <Box className="min-w-16">
           <Typography variant="caption" color="text.secondary">
