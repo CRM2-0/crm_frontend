@@ -8,6 +8,9 @@ export default function ButtonComponent({
   backgroundColor = "#FFFFFF",
   color = "#343A46",
   border = null,
+  fontSize="14px",
+  fontWeight=500,
+  padding,
 }) {
   return (
     <Button
@@ -20,8 +23,9 @@ export default function ButtonComponent({
         color,
         border: border,
         borderRadius: "6px",
-        fontSize: "14px",
-        fontWeight: 500,
+        fontSize,
+        fontWeight,
+        padding,
         fontFamily: "Inter, sans-serif",
         textTransform: "none",
         boxShadow: "none",

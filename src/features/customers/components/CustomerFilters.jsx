@@ -6,14 +6,16 @@ import status from "../../../assets/icons/status.svg";
 import branch from "../../../assets/icons/buildings.svg";
 import sales from "../../../assets/icons/person.svg";
 import source from "../../../assets/icons/source.svg";
+import prize from "../../../assets/icons/prize-badge.svg"
+import chits from "../../../assets/icons/arcticons.svg"
 const emptyFilters = {
   search: "",
   dateFrom: "",
   dateTo: "",
-  status: "",
   branch: "",
-  person: "",
-  source: "",
+  chit_id: "",
+  canvasser: "",
+  status: "",
   sortOrder: "desc",
 };
 
@@ -39,6 +41,56 @@ export default function CustomerFilters({ filters, onChange }) {
         size="small"
         sx={{ width: { xs: "calc(50% - 4px)", sm: 150 } }}
       />
+
+      <DropDown
+        name="branch"
+        value={filters.branch}
+        placeholder={"Branch"}
+        onChange={update("branch")}
+        icon={branch}
+        data={[
+          { name: "All branches", value: "" },
+          ...["Chennai", "Salem", "Trichy", "Coimbatore", "Madurai"].map(
+            (value) => ({ value, name: value }),
+          ),
+        ]}
+        valueKey="value"
+        sx={{ minWidth: 130 }}
+      />
+      <DropDown
+        name="chit_id"
+        value={filters.chit_id}
+        placeholder={"Chit ID"}
+        onChange={update("chit_id")}
+        icon={chits}
+        data={[
+          { name: "All", value: "" },
+          ...["MC1L/2026/0001", "MC1L/2026/0002", "MC1L/2026/0003"].map(
+            (value) => ({
+              value,
+              name: value,
+            }),
+          ),
+        ]}
+        valueKey="value"
+        sx={{ minWidth: 140 }}
+      />
+      <DropDown
+        name="canvasser"
+        value={filters.canvasser}
+        placeholder={"Canvasser"}
+        onChange={update("canvasser")}
+        icon={sales}
+        data={[
+          { name: "All people", value: "" },
+          ...["A. Arun", "S. Devi", "M. Selvan"].map((value) => ({
+            value,
+            name: value,
+          })),
+        ]}
+        valueKey="value"
+        sx={{ minWidth: 140 }}
+      />
       <DropDown
         name="status"
         value={filters.status}
@@ -62,51 +114,14 @@ export default function CustomerFilters({ filters, onChange }) {
         sx={{ minWidth: 120 }}
       />
       <DropDown
-        name="branch"
-        value={filters.branch}
-        placeholder={"Branch"}
-        onChange={update("branch")}
-        icon={branch}
+        name="prize"
+        value={filters.prize}
+        placeholder={"Prize Catagory"}
+        onChange={update("prize")}
+        icon={prize}
         data={[
-          { name: "All branches", value: "" },
-          ...["Chennai", "Salem", "Trichy", "Coimbatore", "Madurai"].map(
-            (value) => ({ value, name: value }),
-          ),
-        ]}
-        valueKey="value"
-        sx={{ minWidth: 130 }}
-      />
-      <DropDown
-        name="person"
-        value={filters.person}
-        placeholder={"Canvasser"}
-        onChange={update("person")}
-        icon={sales}
-        data={[
-          { name: "All people", value: "" },
-          ...["A. Arun", "S. Devi", "M. Selvan"].map((value) => ({
-            value,
-            name: value,
-          })),
-        ]}
-        valueKey="value"
-        sx={{ minWidth: 140 }}
-      />
-      <DropDown
-        name="source"
-        value={filters.source}
-        placeholder={"Source"}
-        onChange={update("source")}
-        icon={source}
-        data={[
-          { name: "All sources", value: "" },
-          ...[
-            "Canvasser",
-            "Referral",
-            "Digital",
-            "Walk-in",
-            "Entity customer",
-          ].map((value) => ({ value, name: value })),
+          { name: "All", value: "" },
+          ...["Prize", "Non-Prize"].map((value) => ({ value, name: value })),
         ]}
         valueKey="value"
         sx={{ minWidth: 130 }}
