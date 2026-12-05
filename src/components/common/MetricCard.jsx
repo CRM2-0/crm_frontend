@@ -15,14 +15,16 @@ export default function MetricCard({
           <h2 className="font-primary text-sm font-medium text-body_txt">
             {label}
           </h2>
-          <Typography
-            variant="h6"
-            fontWeight={700}
-            className="mt-1 truncate"
-            sx={{ color: accent === "#27866b" ? accent : "#0a174e" }}
+          <h1
+            className="font-serif text-sm font-semibold"
+            style={{
+              color: accent ? accent : "#0a174e",
+              fontSize: "28px",
+              marginTop: 16,
+            }}
           >
             {value}
-          </Typography>
+          </h1>
           {trend && (
             <Typography variant="caption" color="text.secondary">
               {trend}

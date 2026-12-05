@@ -71,7 +71,7 @@ const customerSlice = createSlice({
 export const { setPage, setLimit, setFilters } = customerSlice.actions;
 export const selectCustomers = (state) => state.customers.items;
 export const selectCustomerPagination = (state) => state.customers.pagination;
-export const selectCustomerFilters = (state) => state.leads.filters;
+export const selectCustomerFilters = (state) => state.customers.filters;
 export const selectCustomerStatus = (state) => state.customers.status;
 export const selectCustomerError = (state) => state.customers.error;
 export default customerSlice.reducer;

@@ -1,12 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Avatar,
   Box,
   Button,
   Chip,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Grid2,
   Paper,
   Stack,
@@ -21,12 +17,15 @@ import person from "../../../assets/icons/person_Background.svg";
 import prize from "../../../assets/icons/prize_background.svg";
 import CustomerFilters from "../components/CustomerFilters";
 import { selectCustomerFilters, setFilters } from "../customerSlice";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ButtonComponent from "../../../components/form/ButtonComponent";
 import arrowRight from "../../../assets/icons/fullArrowRight.svg";
+import CustomerChitDrawer from "../components/CustomerChitDrawer";
+import { customerApi } from "../api/customerApi";
 const people = [
   {
     id: 1,
+    applicant_id: "APP-2026-0001",
     name: "Arun Kumar",
     branch: "Mayavaram",
     chit: "CH001",
@@ -40,9 +39,26 @@ const people = [
     prize: "Not Prized",
     totalInstallments: 50,
     paidInstallments: 18,
+    otherChits: [
+      {
+        chit_id: "CH003",
+        applicant_id: "APP-2026-0001",
+        totalInstallments: 50,
+        paidInstallments: 18,
+        pendingInstallments: 32,
+      },
+      {
+        chit_id: "CH0013",
+        applicant_id: "APP-2026-0001",
+        totalInstallments: 30,
+        paidInstallments: 25,
+        pendingInstallments: 5,
+      },
+    ],
   },
   {
     id: 2,
+    applicant_id: "APP-2026-0002",
     name: "Priya Devi",
     branch: "Kumbakonam",
     chit: "CH002",
@@ -59,6 +75,7 @@ const people = [
   },
   {
     id: 3,
+    applicant_id: "APP-2026-0003",
     name: "Ramesh Babu",
     branch: "Mayavaram",
     chit: "CH003",
@@ -75,6 +92,7 @@ const people = [
   },
   {
     id: 4,
+    applicant_id: "APP-2026-0004",
     name: "Lakshmi",
     branch: "Sirkazhi",
     chit: "CH004",
@@ -91,6 +109,7 @@ const people = [
   },
   {
     id: 5,
+    applicant_id: "APP-2026-0005",
     name: "Senthil Kumar",
     branch: "Thanjavur",
     chit: "CH005",
@@ -107,6 +126,7 @@ const people = [
   },
   {
     id: 6,
+    applicant_id: "APP-2026-0006",
     name: "Meena",
     branch: "Mayavaram",
     chit: "CH006",
@@ -123,6 +143,7 @@ const people = [
   },
   {
     id: 7,
+    applicant_id: "APP-2026-0007",
     name: "Vijay Anand",
     branch: "Kumbakonam",
     chit: "CH007",
@@ -139,6 +160,7 @@ const people = [
   },
   {
     id: 8,
+    applicant_id: "APP-2026-0008",
     name: "Revathi",
     branch: "Sirkazhi",
     chit: "CH008",
@@ -155,6 +177,7 @@ const people = [
   },
   {
     id: 9,
+    applicant_id: "APP-2026-0009",
     name: "Manikandan",
     branch: "Thanjavur",
     chit: "CH009",
@@ -171,6 +194,7 @@ const people = [
   },
   {
     id: 10,
+    applicant_id: "APP-2026-0010",
     name: "Kavitha",
     branch: "Mayavaram",
     chit: "CH010",
@@ -187,6 +211,7 @@ const people = [
   },
   {
     id: 11,
+    applicant_id: "APP-2026-0011",
     name: "Balaji",
     branch: "Kumbakonam",
     chit: "CH011",
@@ -203,6 +228,7 @@ const people = [
   },
   {
     id: 12,
+    applicant_id: "APP-2026-0012",
     name: "Nandhini",
     branch: "Sirkazhi",
     chit: "CH012",
@@ -220,11 +246,15 @@ const people = [
 ];
 
 export default function Customer360Page() {
+  const dispatch = useDispatch();
   const [search, setSearch] = useState("");
   const [branch, setBranch] = useState("");
   const [chitValueRange, setChitValueRange] = useState([0, 10]);
   const filters = useSelector(selectCustomerFilters);
   const [selected, setSelected] = useState(null);
+  const [customerDetails, setCustomerDetails] = useState(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
   const [page, setPage] = useState(1);
   const filtered = useMemo(
     () =>
@@ -256,6 +286,60 @@ export default function Customer360Page() {
   );
   const totalPages = Math.max(1, Math.ceil(filtered.length / 6));
   const currentPage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (!selected) return undefined;
+    if (!selected.applicant_id) {
+      setDetailsLoading(false);
+      setDetailsError("This customer is missing an applicant ID.");
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setCustomerDetails(null);
+    setDetailsError("");
+    setDetailsLoading(true);
+
+    customerApi
+      .detailsByApplicantId(selected.applicant_id, {
+        signal: controller.signal,
+      })
+      .then((response) => {
+        const detail = response?.data ?? response;
+        const responseApplicantId =
+          detail?.applicant_id ??
+          detail?.applicantId ??
+          detail?.customer?.applicant_id ??
+          detail?.customer?.applicantId;
+        if (
+          responseApplicantId &&
+          String(responseApplicantId) !== String(selected.applicant_id)
+        ) {
+          throw new Error(
+            "The detail response belongs to a different applicant.",
+          );
+        }
+        setCustomerDetails(detail);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setDetailsError(error?.message ?? "Unable to load customer details.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDetailsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [selected?.applicant_id]);
+
+  const openCustomerDetails = (customer) => {
+    console.log(customer, "customer");
+    setCustomerDetails(null);
+    setDetailsError("");
+    setDetailsLoading(true);
+    setSelected(customer);
+  };
 
   const NAME_LIMIT = 15;
 
@@ -326,7 +410,6 @@ export default function Customer360Page() {
         <CustomerFilters
           filters={filters}
           onChange={(next) => {
-            setSearchInput(next.search);
             dispatch(setFilters(next));
           }}
         />
@@ -375,7 +458,9 @@ export default function Customer360Page() {
                         borderRadius: "6px",
                       }}
                     >
-                      {person.prize ? "Prize" : "Non prize"}
+                      {String(person.prize).toLowerCase().includes("not")
+                        ? "Non prize"
+                        : "Prize"}
                     </Button>
                     <Button
                       variant="contained"
@@ -455,7 +540,7 @@ export default function Customer360Page() {
                     size="small"
                     variant="contained"
                     className="mt-3"
-                    onClick={() => setSelected(person)}
+                    onClick={() => openCustomerDetails(person)}
                   >
                     <Box className="flex items-center gap-2">
                       <h3 className="font-primary text-white font-medium text-sm">
@@ -479,55 +564,13 @@ export default function Customer360Page() {
           No customers match your search.
         </Typography>
       )}
-      <Dialog
-        open={Boolean(selected)}
+      <CustomerChitDrawer
+        customer={selected}
+        details={customerDetails}
+        loading={detailsLoading}
+        error={detailsError}
         onClose={() => setSelected(null)}
-        fullWidth
-        maxWidth="sm"
-      >
-        <DialogTitle>Customer details</DialogTitle>
-        <DialogContent>
-          {selected && (
-            <>
-              <Stack
-                direction="row"
-                spacing={2}
-                alignItems="center"
-                className="mb-4"
-              >
-                <Avatar sx={{ width: 56, height: 56, bgcolor: "#55aaa6" }}>
-                  {selected.name[0]}
-                </Avatar>
-                <Box>
-                  <Typography variant="h6">{selected.name}</Typography>
-                  <Typography color="text.secondary">
-                    {selected.branch} · {selected.chit}
-                  </Typography>
-                </Box>
-              </Stack>
-              <Grid2 container spacing={1.5}>
-                {[
-                  ["Customer phone", "+91 98765 67890"],
-                  ["Address", "Anna Nagar, Chennai"],
-                  ["Chit value", selected.value],
-                  ["Monthly dues", selected.monthly],
-                  ["Next due date", selected.due],
-                  ["Canvasser", selected.canvasser],
-                ].map(([k, v]) => (
-                  <Grid2 key={k} size={6}>
-                    <Typography variant="caption" color="text.secondary">
-                      {k}
-                    </Typography>
-                    <Typography variant="body2" fontWeight={600}>
-                      {v}
-                    </Typography>
-                  </Grid2>
-                ))}
-              </Grid2>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      />
     </>
   );
 }
