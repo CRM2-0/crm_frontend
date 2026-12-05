@@ -17,6 +17,7 @@ import TableComponent from "@/components/table/TableComponent";
 import InputComponent from "@/components/form/InputComponent";
 import DropDown from "@/components/form/DropDown";
 import DateComponent from "@/components/form/DateComponent";
+import ButtonComponent from "@/components/form/ButtonComponent";
 import LeadFilters from "../components/LeadFilters";
 import LeadSummaryStrip from "../components/LeadSummaryStrip";
 import { useDispatch, useSelector } from "react-redux";
@@ -35,6 +36,7 @@ import {
   setPage,
 } from "../leadSlice";
 import SearchComponent from "../../../components/common/SearchComponent";
+import TextAreaComponent from "../../../components/form/TextAreaComponent";
 
 const previewLeads = [
   {
@@ -213,10 +215,12 @@ export default function LeadsPage() {
         <div className="w-full flex justify-end">
           <button
             onClick={() => setDialogOpen(true)}
-            className="shadow-crm font-sm font-medium font-primary py-2 px-5 rounded-md bg-secondary text-primary inline-flex items-center gap-2"
+            className="shadow-crm py-2 px-5 rounded-md bg-secondary inline-flex items-center gap-2"
           >
-            <AddRoundedIcon fontSize="small" />
-            Add New Enquiry
+            <AddRoundedIcon sx={{ fontSize: "14px", color: "text-primary" }} />
+            <h1 className="text-sm font-medium font-primary text-primary">
+              Add New Enquiry
+            </h1>
           </button>
         </div>
         <LeadSummaryStrip />
@@ -271,129 +275,165 @@ export default function LeadsPage() {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         fullWidth
-        maxWidth="sm"
+        maxWidth="md"
+        PaperProps={{
+          sx: {
+            borderRadius: "6px",
+            background:
+              "linear-gradient(180deg, #E9EDF6 0%, #F5F7FB 50%, #E5EAF4 100%)",
+          },
+        }}
       >
-        <DialogTitle>Add New Enquiry</DialogTitle>
-        <DialogContent>
-          <form id="lead-create-form" onSubmit={submitLead}>
-            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <DropDown
-                required
-                label="Branch"
-                name="branch"
-                value={form.branch}
-                onChange={updateForm("branch")}
-                data={["Chennai", "Salem", "Trichy", "Coimbatore"].map(
-                  (value) => ({ name: value, value }),
-                )}
-                valueKey="value"
-              />
-              <InputComponent
-                required
-                label="Customer name"
-                name="customer_name"
-                value={form.customer_name}
-                onChange={updateForm("customer_name")}
-                maxLength={100}
-              />
-              <DateComponent
-                required
-                label="Enquiry date"
-                title="Enquiry date"
-                name="enquiry_date"
-                value={form.enquiry_date}
-                onChange={updateForm("enquiry_date")}
-                 size="small"
-              />
-              <InputComponent
-                required
-                label="Phone number"
-                name="phone_no"
-                value={form.phone_no}
-                onChange={updateForm("phone_no")}
-                inputProps={{
-                  inputMode: "tel",
-                  maxLength: 20,
-                  pattern: "[+0-9 ()-]{7,20}",
-                }}
-                 size="small"
-              />
-              <InputComponent
+        <div className="flex flex-col gap-2 pt-4 pl-6">
+          <h1 className="text-lg font-semibold font-serif text-primary">
+            Add New Enquiry
+          </h1>
+          <p className="text-xs font-medium font-primary text-body_txt">
+            Enter the potential customer's details and chit scheme interest.
+          </p>
+        </div>
+        <DialogContent
+          sx={{
+            borderRadius: "6px",
+            overflowY: "auto",
+            scrollbarWidth: "none", // Firefox
+            "&::-webkit-scrollbar": {
+              display: "none", // Chrome, Edge, Safari
+            },
+          }}
+        >
+          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <DropDown
+              required
+              label="Branch"
+              name="branch"
+              value={form.branch}
+              onChange={updateForm("branch")}
+              data={["Chennai", "Salem", "Trichy", "Coimbatore"].map(
+                (value) => ({
+                  name: value,
+                  value,
+                }),
+              )}
+              valueKey="value"
+            />
+
+            <InputComponent
+              required
+              label="Customer name"
+              name="customer_name"
+              value={form.customer_name}
+              onChange={updateForm("customer_name")}
+              maxLength={100}
+            />
+
+            <DateComponent
+              required
+              label="Enquiry date"
+              title="Enquiry date"
+              name="enquiry_date"
+              value={form.enquiry_date}
+              onChange={updateForm("enquiry_date")}
+              size="small"
+            />
+
+            <InputComponent
+              required
+              label="Phone number"
+              name="phone_no"
+              value={form.phone_no}
+              onChange={updateForm("phone_no")}
+              inputProps={{
+                inputMode: "tel",
+                maxLength: 20,
+                pattern: "[+0-9 ()-]{7,20}",
+              }}
+              size="small"
+            />
+
+            <div className="sm:col-span-2">
+              <TextAreaComponent
                 label="Address"
                 name="address"
-                multiline
-                rows={2}
                 value={form.address}
                 onChange={updateForm("address")}
-                maxLength={300}
+                resize="vertical"
+                fullWidth
               />
-              <div className="px-2">
-                <Typography variant="caption" color="text.secondary">
-                  Interested chit value · ₹{form.interested_chit_value}L
-                </Typography>
-                <Slider
-                  aria-label="Interested chit value in lakhs"
-                  min={1}
-                  max={50}
-                  step={1}
-                  value={Number(form.interested_chit_value)}
-                  onChange={(_, value) =>
-                    setForm((current) => ({
-                      ...current,
-                      interested_chit_value: value,
-                    }))
-                  }
-                />
-              </div>
-              <DropDown
-                required
-                label="Source"
-                name="source"
-                value={form.source}
-                onChange={updateForm("source")}
-                data={["Walk-in", "Referral", "Website", "Canvasser"].map(
-                  (value) => ({ name: value, value }),
-                )}
-                valueKey="value"
-              />
-              <DropDown
-                required
-                label="Status"
-                name="status"
-                value={form.status}
-                onChange={updateForm("status")}
-                data={[
-                  { name: "Pending", value: "PENDING" },
-                  { name: "In progress", value: "IN_PROGRESS" },
-                  { name: "Converted", value: "CONVERTED" },
-                  { name: "Lost", value: "LOST" },
-                ]}
-                valueKey="value"
-              />
-              <InputComponent
-                label="Canvasser name"
-                name="canvasser_name"
-                value={form.canvasser_name}
-                onChange={updateForm("canvasser_name")}
-                maxLength={100}
-              />
-              <InputComponent
+            </div>
+            <InputComponent
+              required
+              label="Interested Chit Value"
+              name="interested_chit_value"
+              value={form.phone_no}
+              onChange={updateForm("interested_chit_value")}
+              size="small"
+            />
+            <DropDown
+              required
+              label="Source"
+              name="source"
+              value={form.source}
+              onChange={updateForm("source")}
+              data={["Walk-in", "Referral", "Website", "Canvasser"].map(
+                (value) => ({
+                  name: value,
+                  value,
+                }),
+              )}
+              valueKey="value"
+            />
+
+            <DropDown
+              required
+              label="Status"
+              name="status"
+              value={form.status}
+              onChange={updateForm("status")}
+              data={[
+                { name: "Pending", value: "PENDING" },
+                { name: "In progress", value: "IN_PROGRESS" },
+                { name: "Converted", value: "CONVERTED" },
+                { name: "Lost", value: "LOST" },
+              ]}
+              valueKey="value"
+            />
+
+            <InputComponent
+              label="Canvasser name"
+              name="canvasser_name"
+              value={form.canvasser_name}
+              onChange={updateForm("canvasser_name")}
+              maxLength={100}
+            />
+
+            <div className="sm:col-span-2">
+              <TextAreaComponent
                 label="Reason / notes"
                 name="reason"
                 value={form.reason}
                 onChange={updateForm("reason")}
-                maxLength={500}
+                resize="vertical"
+                fullWidth
               />
             </div>
-          </form>
+          </div>
+
           {createError && (
             <Alert severity="error" className="mt-3">
               {createError}
             </Alert>
           )}
         </DialogContent>
-        <DialogActions className="px-3 pb-3">
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+        <DialogActions
+          className="px-3 pb-3"
+          sx={{
+            borderRadius: "6px",
+            paddingRight: "1.5rem",
+            paddingBottom: "1rem",
+          }}
+        >
+          {/* <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
           <Button
             type="submit"
             form="lead-create-form"
@@ -401,7 +441,21 @@ export default function LeadsPage() {
             disabled={createStatus === "loading"}
           >
             {createStatus === "loading" ? "Submitting…" : "Submit enquiry"}
-          </Button>
+          </Button> */}
+          <ButtonComponent
+            onClick={() => setDialogOpen(false)}
+            label="Cancel"
+            width="88px"
+            backgroundColor="#EDC27F"
+            color="#000A49"
+          />
+          <ButtonComponent
+            label="Submit"
+            onClick={() => submitLead}
+            width="88px"
+            backgroundColor="#000A49"
+            color="#FFFF"
+          />
         </DialogActions>
       </Dialog>
       <Dialog

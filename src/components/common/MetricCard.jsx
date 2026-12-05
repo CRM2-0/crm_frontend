@@ -9,6 +9,8 @@ export default function MetricCard({
   icon: Icon,
   valueColor = "#0a174e", // value text colour
   iconBg = "#efbd73", // icon box colour (same tan on every card)
+  img: Img,
+  accent = "#efbd73",
   trend,
 }) {
   return (
@@ -31,32 +33,30 @@ export default function MetricCard({
         }}
       >
         <Box className="min-w-0">
-          {/* line-height 32px matches the icon height so label and icon centre-align */}
+          {/* Label */}
           <Typography
             component="h2"
-            className="font-primary"
+            className="font-primary text-sm text-body_txt"
             sx={{
-              fontSize: 14,
-              fontWeight: 500,
-              lineHeight: "32px",
-              color: "#1f2937",
+              margin: 0,
+              lineHeight: "20px",
             }}
           >
             {label}
           </Typography>
 
-          <Typography
-            noWrap
-            sx={{
-              mt: "10px",
-              fontFamily: SERIF,
-              fontSize: 26,
-              lineHeight: "34px",
-              color: valueColor,
+          {/* Dynamic Value */}
+          <h2
+            className="font-primary font-serif font-semibold text-2xl"
+            style={{
+              color: valueColor || "#00094a",
+              margin: "6px 0 0 0",
+              lineHeight: "30px",
+              marginTop: 20,
             }}
           >
             {value}
-          </Typography>
+          </h2>
 
           {trend && (
             <Typography variant="caption" color="text.secondary">
@@ -81,6 +81,7 @@ export default function MetricCard({
             <Icon sx={{ fontSize: 18 }} />
           </Box>
         )}
+        {Img && <img src={Img} height={32} width={32} />}
       </CardContent>
     </Card>
   );

@@ -10,7 +10,7 @@ export const theme = createTheme({
     background: { default: "#f6f7fa", paper: "#fff" },
     text: { primary: "#111a35", secondary: "#343A46" },
   },
-  shape: { borderRadius: 10 },
+  shape: { borderRadius: 6 },
   typography: {
     fontFamily: "Inter, system-ui, sans-serif",
     h5: { fontWeight: 700 },

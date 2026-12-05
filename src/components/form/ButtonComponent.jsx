@@ -2,31 +2,36 @@ import Button from "@mui/material/Button";
 
 export default function ButtonComponent({
   label,
-  width = "100%",
-  height = "148px",
   onClick,
-  backgroundColor="#FFFFFF",
-  border
+  width = "120px",
+  height = "40px",
+  backgroundColor = "#FFFFFF",
+  color = "#343A46",
+  border = null,
+  fontSize="14px",
+  fontWeight=500,
+  padding,
 }) {
   return (
     <Button
-      variant="outlined"
+      variant="contained"
       onClick={onClick}
       sx={{
-        width: width,
-        height: height,
+        width,
+        height,
+        backgroundColor,
+        color,
         border: border,
         borderRadius: "6px",
-        color: "#343A46",
-        backgroundColor: backgroundColor,
-        fontSize: "14px",
-        fontWeight: 500,
+        fontSize,
+        fontWeight,
+        padding,
         fontFamily: "Inter, sans-serif",
         textTransform: "none",
         boxShadow: "none",
         "&:hover": {
-          border: "1.5px solid #B9C0CC",
-          backgroundColor: "#F9FAFC",
+          backgroundColor,
+          opacity: 0.9,
           boxShadow: "none",
         },
       }}

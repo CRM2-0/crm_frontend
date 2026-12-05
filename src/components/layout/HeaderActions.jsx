@@ -15,6 +15,8 @@ import {
   getReadNotificationIds,
   notifications,
 } from "@/features/notifications/notificationData";
+import notification from "../../assets/icons/notification.svg";
+import help from "../../assets/icons/Help circle.svg";
 
 export default function HeaderActions() {
   const unreadCount = notifications.length - getReadNotificationIds().size;
@@ -28,7 +30,8 @@ export default function HeaderActions() {
           size="small"
         >
           <Badge color="error" variant="dot" invisible={unreadCount === 0}>
-            <NotificationsNoneRoundedIcon fontSize="small" />
+            {/* <NotificationsNoneRoundedIcon fontSize="small" /> */}
+            <img src={notification} />
           </Badge>
         </IconButton>
       </Tooltip>
@@ -39,7 +42,8 @@ export default function HeaderActions() {
           aria-label="Help and FAQs"
           size="small"
         >
-          <HelpOutlineRoundedIcon fontSize="small" />
+          {/* <HelpOutlineRoundedIcon fontSize="small" /> */}
+          <img src={help} width={"26px"} height={"26px"} style={{marginBottom:"4px"}}/>
         </IconButton>
       </Tooltip>
       {/* <Tooltip title="Settings">
@@ -55,7 +59,7 @@ export default function HeaderActions() {
           size="small"
         >
           <Avatar
-            sx={{ width: 30, height: 30, bgcolor: "#081454", fontSize: 12 }}
+            sx={{ width: 30, height: 30, bgcolor: "#081454", fontSize: 12 ,marginBottom:"6px"}}
           >
             AS
           </Avatar>

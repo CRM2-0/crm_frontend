@@ -3,6 +3,9 @@ import DateComponent from "@/components/form/DateComponent";
 import DropDown from "@/components/form/DropDown";
 import ButtonComponent from "@/components/form/ButtonComponent";
 import status from "../../../assets/icons/status.svg";
+import branch from "../../../assets/icons/buildings.svg";
+import sales from "../../../assets/icons/person.svg";
+import source from "../../../assets/icons/source.svg";
 const emptyFilters = {
   search: "",
   dateFrom: "",
@@ -63,6 +66,7 @@ export default function LeadFilters({ filters, onChange }) {
         value={filters.branch}
         placeholder={"Branch"}
         onChange={update("branch")}
+        icon={branch}
         data={[
           { name: "All branches", value: "" },
           ...["Chennai", "Salem", "Trichy", "Coimbatore", "Madurai"].map(
@@ -77,6 +81,7 @@ export default function LeadFilters({ filters, onChange }) {
         value={filters.person}
         placeholder={"Sales person"}
         onChange={update("person")}
+        icon={sales}
         data={[
           { name: "All people", value: "" },
           ...["A. Arun", "S. Devi", "M. Selvan"].map((value) => ({
@@ -92,6 +97,7 @@ export default function LeadFilters({ filters, onChange }) {
         value={filters.source}
         placeholder={"Source"}
         onChange={update("source")}
+        icon={source}
         data={[
           { name: "All sources", value: "" },
           ...[
