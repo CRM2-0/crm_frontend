@@ -1,0 +1,1 @@
+const c="data:image/svg+xml,%3csvg%20width='20'%20height='20'%20viewBox='0%200%2020%2020'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3ccircle%20cx='10'%20cy='10'%20r='9.11111'%20stroke-width='1.77778'%20stroke='%23343A46'/%3e%3ccircle%20cx='10.0001'%20cy='10.0001'%20r='4.44444'%20fill='%23343A46'/%3e%3c/svg%3e";export{c as s};

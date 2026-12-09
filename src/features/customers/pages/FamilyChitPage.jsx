@@ -24,19 +24,7 @@ const members = [
 export default function FamilyChitPage() {
   return (
     <>
-      <PageHeader
-        title="Family chit"
-        action={
-          <Button
-            component={Link}
-            to="/customer-360"
-            startIcon={<ArrowBackRoundedIcon />}
-          >
-            Back to customers
-          </Button>
-        }
-        showHeaderActions
-      />
+      <PageHeader title="Family chit" showHeaderActions />
       <Grid2 container spacing={1.5} className="mb-5">
         <Grid2 size={{ xs: 6, md: 3 }}>
           <MetricCard label="Total family members" value="4" />

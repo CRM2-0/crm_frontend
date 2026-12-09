@@ -5,7 +5,6 @@ import ButtonComponent from "@/components/form/ButtonComponent";
 import status from "../../../assets/icons/status.svg";
 import branch from "../../../assets/icons/buildings.svg";
 import sales from "../../../assets/icons/person.svg";
-import source from "../../../assets/icons/source.svg";
 import prize from "../../../assets/icons/prize-badge.svg"
 import chits from "../../../assets/icons/arcticons.svg"
 const emptyFilters = {

@@ -1,84 +1,43 @@
 import { Box, Card, CardContent, Typography } from "@mui/material";
 
-// Change this to the serif font your project uses for headings
-const SERIF = '"Source Serif 4", "Lora", Georgia, serif';
-
 export default function MetricCard({
   label,
   value,
   icon: Icon,
-  valueColor = "#0a174e", // value text colour
-  iconBg = "#efbd73", // icon box colour (same tan on every card)
   img: Img,
   accent = "#efbd73",
+  iconBg = "#efbd73",
   trend,
 }) {
   return (
-    <Card
-      variant="outlined"
-      className="h-full"
-      sx={{
-        borderRadius: "8px",
-        borderColor: "#e8eaf0",
-        boxShadow: "0 1px 3px rgba(16, 24, 40, 0.06)",
-      }}
-    >
-      <CardContent
-        sx={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: 1.5,
-          p: "14px !important", // removes MUI's extra 24px bottom padding
-        }}
-      >
+    <Card variant="outlined" className="h-full rounded-lg">
+      <CardContent className="flex items-start justify-between gap-3 !p-3 sm:!p-4">
         <Box className="min-w-0">
-          {/* Label */}
-          <Typography
-            component="h2"
-            className="font-primary text-sm text-body_txt"
-            sx={{
-              margin: 0,
-              lineHeight: "20px",
-            }}
-          >
+          <h2 className="font-primary text-sm font-medium text-body_txt">
             {label}
-          </Typography>
-
-          {/* Dynamic Value */}
-          <h2
-            className="font-primary font-serif font-semibold text-2xl"
+          </h2>
+          <h1
+            className="font-serif text-sm font-semibold"
             style={{
-              color: valueColor || "#00094a",
-              margin: "6px 0 0 0",
-              lineHeight: "30px",
-              marginTop: 20,
+              color: accent ? accent : "#0a174e",
+              fontSize: "28px",
+              marginTop: 16,
             }}
           >
             {value}
-          </h2>
-
+          </h1>
           {trend && (
             <Typography variant="caption" color="text.secondary">
               {trend}
             </Typography>
           )}
         </Box>
-
         {Icon && (
           <Box
-            sx={{
-              width: 32,
-              height: 32,
-              flexShrink: 0,
-              display: "grid",
-              placeItems: "center",
-              borderRadius: "8px",
-              bgcolor: iconBg,
-              color: "#fff",
-            }}
+            className="grid size-8 shrink-0 place-items-center rounded-md text-white"
+            sx={{ bgcolor: iconBg }}
           >
-            <Icon sx={{ fontSize: 18 }} />
+            <Icon fontSize="small" />
           </Box>
         )}
         {Img && <img src={Img} height={32} width={32} />}

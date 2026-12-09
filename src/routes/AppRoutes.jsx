@@ -9,6 +9,7 @@ const Customer360Page = lazy(() => import('@/features/customers/pages/Customer36
 const FamilyChitPage = lazy(() => import('@/features/customers/pages/FamilyChitPage'));
 const SalesPage = lazy(() => import('@/features/sales/pages/SalesPage'));
 const CollectionsPage = lazy(() => import('@/features/collections/pages/CollectionsPage'));
+const CollectionListPage = lazy(() => import('@/features/collections/pages/CollectionListPage'));
 const ServicePage = lazy(() => import('@/features/service/pages/ServicePage'));
 const RenewalsPage = lazy(() => import('@/features/renewals/pages/RenewalsPage'));
 const FaqPage = lazy(() => import('@/features/support/pages/FaqPage'));
@@ -27,6 +28,7 @@ export default function AppRoutes() {
       <Route path="customer-360" element={<Customer360Page />} />
       <Route path="customer-360/family-chit" element={<FamilyChitPage />} />
       <Route path="collections" element={<CollectionsPage />} />
+      <Route path="collections/view-all/:listType" element={<CollectionListPage />} />
       <Route path="service" element={<ServicePage />} />
       <Route path="renewals" element={<RenewalsPage />} />
       <Route path="profile" element={<ProfilePage />} />

@@ -22,6 +22,7 @@ import ButtonComponent from "../../../components/form/ButtonComponent";
 import arrowRight from "../../../assets/icons/fullArrowRight.svg";
 import CustomerChitDrawer from "../components/CustomerChitDrawer";
 import { customerApi } from "../api/customerApi";
+import shorten from "../../../services/Helpers";
 const people = [
   {
     id: 1,
@@ -341,14 +342,6 @@ export default function Customer360Page() {
     setSelected(customer);
   };
 
-  const NAME_LIMIT = 15;
-
-  // "SumathiSumathiSumathi" -> "SumathiSumathiS..."
-  const shorten = (text, limit = NAME_LIMIT) => {
-    const t = String(text ?? "");
-    return t.length > limit ? `${t.slice(0, limit).trimEnd()}...` : t;
-  };
-
   return (
     <>
       <PageHeader
@@ -431,7 +424,7 @@ export default function Customer360Page() {
                   <Box className="flex items-center gap-2">
                     <Box>
                       <h1 className="font-primary text-body_txt font-bold text-lg">
-                        {shorten(person.name)}
+                        {shorten(person.name, 15)}
                       </h1>
                       <h1 className="font-primary text-grey font-medium text-sm">
                         {person.branch} - {person.chit}

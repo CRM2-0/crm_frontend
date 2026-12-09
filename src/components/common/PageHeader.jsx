@@ -18,31 +18,26 @@ export default function PageHeader({
         ]
       : []);
   return (
-    <Box className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <Box className="mb-2 flex flex-wrap items-center justify-between gap-3">
       <Box className="min-w-0">
         {resolvedBreadcrumbs.length > 0 && (
-          <Breadcrumbs
-            aria-label="Breadcrumb"
-            separator="›"
-            sx={{ mb: 0.25, fontSize: 11 }}
-          >
+          <Breadcrumbs aria-label="Breadcrumb" separator="›" sx={{ mb: 1 }}>
             {resolvedBreadcrumbs.map((crumb, index) =>
               crumb.to ? (
                 <Link
                   key={crumb.label}
                   to={crumb.to}
-                  className="text-slate-500 no-underline hover:text-slate-900"
+                  className="font-serif font-regular text-sm text-section_head"
                 >
                   {crumb.label}
                 </Link>
               ) : (
-                <Typography
+                <h1
                   key={`${crumb.label}-${index}`}
-                  variant="caption"
-                  color="text.secondary"
+                  className="font-serif font-bold text-sm text-section_head"
                 >
                   {crumb.label}
-                </Typography>
+                </h1>
               ),
             )}
           </Breadcrumbs>
