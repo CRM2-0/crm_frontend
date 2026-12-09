@@ -1,5 +1,17 @@
 import { useMemo, useState } from "react";
-import { Button, Chip, Grid2, Typography } from "@mui/material";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import {
+  Button,
+  Alert,
+  Chip,
+  Grid2,
+  Typography,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  InputBase,
+} from "@mui/material";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { Link } from "react-router-dom";
 import PageHeader from "@/components/common/PageHeader";
@@ -9,6 +21,24 @@ import { PerformanceBars } from "@/components/common/BarChart";
 import TableComponent from "@/components/table/TableComponent";
 import InputComponent from "@/components/form/InputComponent";
 import DropDown from "@/components/form/DropDown";
+import { FaHandHoldingDollar } from "react-icons/fa6";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import AccessTimeFilledIcon from "@mui/icons-material/AccessTimeFilled";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
+import { selectLeadCreateError } from "../../leads/leadSlice";
+import { useDispatch, useSelector } from "react-redux";
+import DateComponent from "@/components/form/DateComponent";
+import TextAreaComponent from "../../../components/form/TextAreaComponent";
+import ButtonComponent from "@/components/form/ButtonComponent";
+import CanvasserPerformance from "./CanvasserPerformance";
+import CanvasserTargetChart from "./CanvasserTargetChart";
+import AllBranchPerformanceChart from "./AllBranchPerformanceChart";
+import SalesFilters from "./SalesFilters";
+import {
+  selectCustomerFilters,
+  setFilters,
+} from "../../customers/customerSlice";
 
 const demoCalls = [
   {
@@ -1113,21 +1143,57 @@ const demoCalls = [
   },
 ];
 
+const canvassers = Array.from({ length: 10 }, () => ({
+  name: "A.Arun",
+  calls: 20,
+  visits: 50,
+  applications: 70,
+  cancel: 35,
+}));
+
 export default function SalesPage() {
+  const dispatch = useDispatch();
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
-  const [contact, setContact] = useState("");
+  const [pageSize, setPageSize] = useState(4);
   const [search, setSearch] = useState("");
+  const [statusOverrides, setStatusOverrides] = useState({});
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const filters = useSelector(selectCustomerFilters);
+  const createError = useSelector(selectLeadCreateError);
+
+  const [form, setForm] = useState({
+    customer_name: "",
+    phone_no: "",
+    enquiry_date: "",
+    branch: "",
+    address: "",
+    interested_chit_value: 5,
+    source: "",
+    status: "PENDING",
+    canvasser_name: "",
+    reason: "",
+  });
+
+  const updateForm = (key) => (event) =>
+    setForm((current) => ({ ...current, [key]: event.target.value }));
+
   const rows = useMemo(
     () =>
-      demoCalls.filter(
-        (row) =>
-          (!contact || row.contact === contact) &&
-          `${row.customer} ${row.purpose}`
+      demoCalls
+        .map((row, index) => ({
+          ...row,
+          recordKey: `${index}-${row.id}`,
+          status: statusOverrides[`${index}-${row.id}`] ?? row.status,
+          branch: "Chennai",
+          prize: "Prize",
+          canvasser: "A. Arun",
+        }))
+        .filter((row) =>
+          `${row.customer} ${row.chit}`
             .toLowerCase()
             .includes(search.toLowerCase()),
-      ),
-    [contact, search],
+        ),
+    [search, statusOverrides],
   );
   const columns = [
     {
@@ -1136,20 +1202,65 @@ export default function SalesPage() {
       render: (_, i) => (page - 1) * pageSize + i + 1,
     },
     { key: "date", label: "Date" },
-    { key: "time", label: "Time" },
+    { key: "time", label: "Time-in" },
     { key: "customer", label: "Customer name" },
+    { key: "branch", label: "Branch" },
     { key: "purpose", label: "Purpose" },
-    { key: "contact", label: "Contact type" },
+    { key: "contact", label: "Contact Type" },
     { key: "chit", label: "Chit ID" },
-    { key: "phone", label: "Mobile number" },
+    {
+      key: "prize",
+      label: "Prize/Non prize",
+      render: (row) => (
+        <Chip
+          size="small"
+          label={row.prize}
+          sx={{
+            bgcolor: "#000A49",
+            color: "#fff",
+            borderRadius: "5px",
+            fontWeight: 600,
+          }}
+        />
+      ),
+    },
+    { key: "canvasser", label: "Canvasser name" },
     {
       key: "status",
       label: "Status",
       render: (row) => (
-        <Chip
-          size="small"
-          label={row.status}
-          color={row.status === "Completed" ? "success" : "warning"}
+        <DropDown
+          name={`status-${row.recordKey}`}
+          value={row.status}
+          onChange={(event) =>
+            setStatusOverrides((current) => ({
+              ...current,
+              [row.recordKey]: event.target.value,
+            }))
+          }
+          data={[
+            { name: "Pending", value: "Pending" },
+            { name: "Completed", value: "Completed" },
+          ]}
+          valueKey="value"
+          sx={{
+            width: 70,
+            "& .MuiButtonBase-root": {
+              height: 24,
+              px: "6px",
+              gap: "2px",
+              border: "none",
+              borderRadius: "5px",
+              bgcolor: "#FFF4DF",
+              color: "#C87900",
+              boxShadow: "none",
+              fontSize: 11,
+              fontWeight: 600,
+              "&:hover": { bgcolor: "#FFEDCC", border: "none" },
+              "& > span:last-of-type": { pr: 0 },
+              "& svg": { width: 12, height: 12 },
+            },
+          }}
         />
       ),
     },
@@ -1159,18 +1270,31 @@ export default function SalesPage() {
       <PageHeader
         title="Sales & Follow-up"
         action={
-          <Button
-            component={Link}
-            to="/sales/canvasser-follow-up"
-            variant="contained"
-            startIcon={<AddRoundedIcon />}
-          >
-            Canvasser Follow-up
-          </Button>
+          // <Button
+          //   component={Link}
+          //   to="/sales/canvasser-follow-up"
+          //   variant="contained"
+          //   startIcon={<AddRoundedIcon />}
+          // >
+          //   Canvasser Follow-up
+          // </Button>
+          <div>
+            <button
+              onClick={() => setDialogOpen(true)}
+              className="shadow-crm py-2 px-5 rounded-md bg-secondary inline-flex items-center gap-2"
+            >
+              <AddRoundedIcon
+                sx={{ fontSize: "14px", color: "text-primary" }}
+              />
+              <h1 className="text-sm font-medium font-primary text-primary">
+                Canvasser Follow-up
+              </h1>
+            </button>
+          </div>
         }
         showHeaderActions
       />
-      <Grid2 container spacing={1.5} className="mb-4">
+      {/* <Grid2 container spacing={1.5} className="mb-4">
         <Grid2 size={{ xs: 6, md: 3 }}>
           <MetricCard
             label="Total collection"
@@ -1195,11 +1319,62 @@ export default function SalesPage() {
             accent="#d98e20"
           />
         </Grid2>
+      </Grid2> */}
+      <Grid2 container spacing={3} sx={{ mb: "36px" }}>
+        <Grid2 size={{ xs: 6, md: 3 }}>
+          <MetricCard
+            label="Total collection"
+            value="₹58.2L"
+            icon={FaHandHoldingDollar}
+            valueColor="#25845A"
+          />
+        </Grid2>
+
+        <Grid2 size={{ xs: 6, md: 3 }}>
+          <MetricCard
+            label="Total pending"
+            value="₹44L"
+            icon={FaHandHoldingDollar}
+            valueColor="#D99A2B"
+          />
+        </Grid2>
+
+        <Grid2 size={{ xs: 6, md: 3 }}>
+          <MetricCard
+            label="Completed Visit & Call"
+            icon={CheckCircleIcon}
+            valueColor="#25845A"
+            items={[
+              { icon: LocationOnOutlinedIcon, value: "48,712" },
+              { icon: PhoneInTalkOutlinedIcon, value: "48,712" },
+            ]}
+          />
+        </Grid2>
+
+        <Grid2 size={{ xs: 6, md: 3 }}>
+          <MetricCard
+            label="Pending Visit & Call"
+            icon={AccessTimeFilledIcon}
+            valueColor="#D99A2B"
+            items={[
+              { icon: LocationOnOutlinedIcon, value: "48,712" },
+              { icon: PhoneInTalkOutlinedIcon, value: "48,712" },
+            ]}
+          />
+        </Grid2>
       </Grid2>
+      <div className="my-5 space-y-3">
+        <SalesFilters
+          filters={filters}
+          onChange={(next) => {
+            dispatch(setFilters(next));
+          }}
+        />
+      </div>
       <Grid2 container spacing={1.5} className="mb-4">
-        <Grid2 size={{ xs: 12, md: 4 }}>
-          <ReportPanel title="My performance overview">
-            <PerformanceBars
+        <Grid2 size={{ xs: 12, md: 6 }}>
+          <ReportPanel title="Canvassers Performance Overview">
+            {/* <PerformanceBars
               items={[
                 { label: "Calls", value: 70 },
                 { label: "Visits", value: 84 },
@@ -1207,69 +1382,256 @@ export default function SalesPage() {
                 { label: "Cancelled", value: 28 },
               ]}
               height={170}
-            />
+            /> */}
+            <CanvasserPerformance data={canvassers} height={782} width={466} />
           </ReportPanel>
         </Grid2>
-        <Grid2 size={{ xs: 12, md: 4 }}>
-          <ReportPanel title="My target vs achievements">
-            <PerformanceBars
+        <Grid2 size={{ xs: 12, md: 6 }}>
+          <ReportPanel title="My Target vs Achievements">
+            {/* <PerformanceBars
               items={[
                 { label: "Target", value: 80 },
                 { label: "Achievements", value: 64 },
                 { label: "Remaining", value: 36 },
               ]}
-              height={170}
-            />
+              height={314}
+              width={662}
+            /> */}
+            <CanvasserTargetChart height={314} />
           </ReportPanel>
-        </Grid2>
-        <Grid2 size={{ xs: 12, md: 4 }}>
-          <ReportPanel title="My branch performance">
-            <PerformanceBars
-              items={[
-                { label: "Chennai", value: 86, compare: 48 },
-                { label: "Salem", value: 72, compare: 39 },
-                { label: "Trichy", value: 64, compare: 34 },
-              ]}
-              height={170}
-            />
-          </ReportPanel>
+          <Grid2 className="mt-4">
+            <ReportPanel title="All Branch Performance">
+              {/* <PerformanceBars
+                items={[
+                  { label: "Chennai", value: 86, compare: 48 },
+                  { label: "Salem", value: 72, compare: 39 },
+                  { label: "Trichy", value: 64, compare: 34 },
+                ]}
+                height={170}
+              /> */}
+              <AllBranchPerformanceChart height={420} />
+            </ReportPanel>
+          </Grid2>
         </Grid2>
       </Grid2>
+      <Dialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        fullWidth
+        maxWidth="md"
+        PaperProps={{
+          sx: {
+            borderRadius: "6px",
+            background:
+              "linear-gradient(180deg, #E9EDF6 0%, #F5F7FB 50%, #E5EAF4 100%)",
+          },
+        }}
+      >
+        <div className="flex flex-col gap-2 pt-4 pl-6">
+          <h1 className="text-lg font-semibold font-serif text-primary">
+            Add New Enquiry
+          </h1>
+          <p className="text-xs font-medium font-primary text-body_txt">
+            Enter the potential customer's details and chit scheme interest.
+          </p>
+        </div>
+        <DialogContent
+          sx={{
+            borderRadius: "6px",
+            overflowY: "auto",
+            scrollbarWidth: "none", // Firefox
+            "&::-webkit-scrollbar": {
+              display: "none", // Chrome, Edge, Safari
+            },
+          }}
+        >
+          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <DropDown
+              required
+              label="Branch"
+              name="branch"
+              value={form.branch}
+              onChange={updateForm("branch")}
+              data={["Chennai", "Salem", "Trichy", "Coimbatore"].map(
+                (value) => ({
+                  name: value,
+                  value,
+                }),
+              )}
+              valueKey="value"
+            />
+
+            <InputComponent
+              required
+              label="Customer name"
+              name="customer_name"
+              value={form.customer_name}
+              onChange={updateForm("customer_name")}
+              maxLength={100}
+            />
+
+            <DateComponent
+              required
+              label="Enquiry date"
+              title="Enquiry date"
+              name="enquiry_date"
+              value={form.enquiry_date}
+              onChange={updateForm("enquiry_date")}
+              size="small"
+            />
+
+            <InputComponent
+              required
+              label="Phone number"
+              name="phone_no"
+              value={form.phone_no}
+              onChange={updateForm("phone_no")}
+              inputProps={{
+                inputMode: "tel",
+                maxLength: 20,
+                pattern: "[+0-9 ()-]{7,20}",
+              }}
+              size="small"
+            />
+
+            <div className="sm:col-span-2">
+              <TextAreaComponent
+                label="Address"
+                name="address"
+                value={form.address}
+                onChange={updateForm("address")}
+                resize="vertical"
+                fullWidth
+              />
+            </div>
+            <InputComponent
+              required
+              label="Interested Chit Value"
+              name="interested_chit_value"
+              value={form.phone_no}
+              onChange={updateForm("interested_chit_value")}
+              size="small"
+            />
+            <DropDown
+              required
+              label="Source"
+              name="source"
+              value={form.source}
+              onChange={updateForm("source")}
+              data={["Walk-in", "Referral", "Website", "Canvasser"].map(
+                (value) => ({
+                  name: value,
+                  value,
+                }),
+              )}
+              valueKey="value"
+            />
+
+            <DropDown
+              required
+              label="Status"
+              name="status"
+              value={form.status}
+              onChange={updateForm("status")}
+              data={[
+                { name: "Pending", value: "PENDING" },
+                { name: "In progress", value: "IN_PROGRESS" },
+                { name: "Converted", value: "CONVERTED" },
+                { name: "Lost", value: "LOST" },
+              ]}
+              valueKey="value"
+            />
+
+            <InputComponent
+              label="Canvasser name"
+              name="canvasser_name"
+              value={form.canvasser_name}
+              onChange={updateForm("canvasser_name")}
+              maxLength={100}
+            />
+
+            <div className="sm:col-span-2">
+              <TextAreaComponent
+                label="Reason / notes"
+                name="reason"
+                value={form.reason}
+                onChange={updateForm("reason")}
+                resize="vertical"
+                fullWidth
+              />
+            </div>
+          </div>
+
+          {createError && (
+            <Alert severity="error" className="mt-3">
+              {createError}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions
+          className="px-3 pb-3"
+          sx={{
+            borderRadius: "6px",
+            paddingRight: "1.5rem",
+            paddingBottom: "1rem",
+          }}
+        >
+          {/* <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+                  <Button
+                    type="submit"
+                    form="lead-create-form"
+                    variant="contained"
+                    disabled={createStatus === "loading"}
+                  >
+                    {createStatus === "loading" ? "Submitting…" : "Submit enquiry"}
+                  </Button> */}
+          <ButtonComponent
+            onClick={() => setDialogOpen(false)}
+            label="Cancel"
+            width="88px"
+            backgroundColor="#EDC27F"
+            color="#000A49"
+          />
+          <ButtonComponent
+            label="Submit"
+            onClick={() => submitLead}
+            width="88px"
+            backgroundColor="#000A49"
+            color="#FFFF"
+          />
+        </DialogActions>
+      </Dialog>
       <ReportPanel
         title="Follow-up records"
+        subtitle="Search by customer name or Chit ID"
         action={
-          <InputComponent
-            size="small"
-            label="Search records"
+          <InputBase
+            placeholder="Search"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setPage(1);
             }}
+            startAdornment={
+              <SearchRoundedIcon
+                className="text-sm text-regular font-primary"
+                // sx={{ fontSize: 20, mr: "12px", color: "#2B2F42" }}
+              />
+            }
+            className="w-[170px] sm:w-[290px] h-[38px] px-4 rounded-full bg-[#F5F6F8] text-sm text-[#422B2B] placeholder:text-[#6B7080]"
+            // sx={{
+            //   width: { xs: 170, sm: 290 },
+            //   height: 38,
+            //   px: "16px",
+            //   borderRadius: "24px",
+            //   bgcolor: "#F5F6F8",
+            //   fontSize: 14,
+            //   color: "#422b2b",
+            //   "& input::placeholder": { color: "#6B7080", opacity: 1 },
+            // }}
           />
         }
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <DropDown
-            label="Contact type"
-            name="contact"
-            value={contact}
-            onChange={(e) => {
-              setContact(e.target.value);
-              setPage(1);
-            }}
-            data={[
-              { name: "All contacts", value: "" },
-              { name: "Call", value: "Call" },
-              { name: "Visit", value: "Visit" },
-            ]}
-            valueKey="value"
-            sx={{ minWidth: 145 }}
-          />
-          <Typography variant="caption" color="text.secondary">
-            Sample preview data
-          </Typography>
-        </div>
         <TableComponent
           columns={columns}
           data={rows}
@@ -1278,8 +1640,9 @@ export default function SalesPage() {
           initialDataCount={rows.length}
           onPageChange={setPage}
           onPageSizeChange={setPageSize}
+          showPageSizeSelector={false}
           emptyMessage="No follow-up records match these filters."
-          minWidth={920}
+          minWidth={1040}
         />
       </ReportPanel>
     </>
